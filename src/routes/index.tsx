@@ -6,6 +6,13 @@ import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
 import { Tshirt3D } from "@/components/Tshirt3D";
 import { FloatingShirts } from "@/components/FloatingShirts";
 import { ProductCard } from "@/components/ProductCard";
+import { ParticleField } from "@/components/ParticleField";
+import { CursorGlow } from "@/components/CursorGlow";
+import { MagneticButton } from "@/components/MagneticButton";
+import { Testimonials } from "@/components/Testimonials";
+import { Process } from "@/components/Process";
+import { Newsletter } from "@/components/Newsletter";
+import { ScrollOrbs } from "@/components/ScrollOrbs";
 import tshirtMaroon from "@/assets/tshirt-maroon.png";
 import tshirtBlack from "@/assets/tshirt-black.png";
 import tshirtCream from "@/assets/tshirt-cream.png";
@@ -40,7 +47,10 @@ const products = [
 function Index() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <ShaderBackground className="min-h-screen">
+      <CursorGlow />
+
+      <ShaderBackground className="relative min-h-screen">
+        <ParticleField density={120} repelRadius={180} repelStrength={1.6} />
         <Nav />
         <FloatingShirts />
         <Hero />
@@ -49,7 +59,10 @@ function Index() {
       <Marquee />
       <Collection />
       <SvgFollowScroll />
+      <Testimonials />
+      <Process />
       <Story />
+      <Newsletter />
       <Footer />
     </main>
   );
@@ -58,25 +71,28 @@ function Index() {
 function Nav() {
   return (
     <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 text-cream">
-      <a href="#" className="flex items-center gap-2">
-        <Mountain className="h-5 w-5 text-accent" />
+      <a href="#" className="group flex items-center gap-2">
+        <motion.span whileHover={{ rotate: 20, scale: 1.2 }} className="inline-block">
+          <Mountain className="h-5 w-5 text-accent" />
+        </motion.span>
         <span className="font-display text-2xl tracking-tight">Raktim</span>
         <span className="text-[10px] uppercase tracking-[0.3em] text-cream/60">/ रक्तिम</span>
       </a>
       <nav className="hidden gap-10 text-xs uppercase tracking-[0.25em] md:flex">
         {["Shop", "Atelier", "Journal", "Visit"].map((item) => (
-          <a
+          <motion.a
             key={item}
             href="#"
+            whileHover={{ y: -2 }}
             className="relative transition-colors hover:text-accent after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-accent after:transition-all hover:after:w-full"
           >
             {item}
-          </a>
+          </motion.a>
         ))}
       </nav>
-      <button className="group relative overflow-hidden rounded-full border border-cream/30 px-5 py-2 text-xs uppercase tracking-[0.25em] backdrop-blur transition-all hover:border-accent hover:text-accent">
+      <MagneticButton className="group relative overflow-hidden rounded-full border border-cream/30 px-5 py-2 text-xs uppercase tracking-[0.25em] text-cream backdrop-blur transition-all hover:border-accent hover:text-accent">
         <span className="relative z-10">Bag · 0</span>
-      </button>
+      </MagneticButton>
     </header>
   );
 }
@@ -124,17 +140,16 @@ function Hero() {
           transition={{ duration: 0.7, delay: 0.6 }}
           className="mt-10 flex flex-wrap items-center gap-4"
         >
-          <motion.a
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
+          <MagneticButton
             href="#shop"
+            strength={0.5}
             className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-primary-deep shadow-luxe"
           >
             Shop the drop
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </motion.a>
+          </MagneticButton>
           <motion.a
-            whileHover={{ scale: 1.04 }}
+            whileHover={{ scale: 1.04, x: 4 }}
             href="#story"
             className="text-sm uppercase tracking-[0.25em] text-cream/80 underline-offset-4 hover:text-accent hover:underline"
           >
@@ -143,18 +158,16 @@ function Hero() {
         </motion.div>
 
         <div className="mt-14 flex gap-8 text-[11px] uppercase tracking-[0.25em] text-cream/60">
-          <div>
-            <p className="font-display text-2xl normal-case tracking-normal text-accent">12k+</p>
-            <p>Stitched in NP</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl normal-case tracking-normal text-accent">4.9★</p>
-            <p>2,300 reviews</p>
-          </div>
-          <div>
-            <p className="font-display text-2xl normal-case tracking-normal text-accent">NRs 0</p>
-            <p>Shipping NP</p>
-          </div>
+          {[
+            ["12k+", "Stitched in NP"],
+            ["4.9★", "2,300 reviews"],
+            ["NRs 0", "Shipping NP"],
+          ].map(([n, l]) => (
+            <motion.div key={l} whileHover={{ y: -4 }}>
+              <p className="font-display text-2xl normal-case tracking-normal text-accent">{n}</p>
+              <p>{l}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
 
@@ -189,8 +202,9 @@ function Marquee() {
 
 function Collection() {
   return (
-    <section id="shop" className="mx-auto max-w-7xl px-6 py-28">
-      <div className="mb-14 flex items-end justify-between gap-6">
+    <section id="shop" className="relative mx-auto max-w-7xl px-6 py-28">
+      <ScrollOrbs />
+      <div className="relative mb-14 flex items-end justify-between gap-6">
         <div>
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">01 · The Drop</p>
           <h2 className="mt-3 font-display text-5xl md:text-6xl">A quiet collection.</h2>
@@ -200,7 +214,7 @@ function Collection() {
         </a>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {products.map((p, i) => (
           <motion.div
             key={p.name}
@@ -226,7 +240,7 @@ function Story() {
   return (
     <section id="story" className="bg-cream py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">02 · The Promise</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">06 · The Promise</p>
         <h2 className="mt-3 max-w-3xl font-display text-5xl md:text-6xl text-balance">
           Slow fashion, the way our <span className="italic text-primary">hajurAama</span> made it.
         </h2>
@@ -234,11 +248,13 @@ function Story() {
           {features.map((f) => (
             <motion.div
               key={f.title}
-              whileHover={{ y: -6 }}
+              whileHover={{ y: -10, rotate: -1 }}
               transition={{ type: "spring", stiffness: 200 }}
-              className="rounded-2xl border bg-card p-8 shadow-soft"
+              className="group rounded-2xl border bg-card p-8 shadow-soft transition-shadow hover:shadow-luxe"
             >
-              <f.icon className="h-7 w-7 text-primary" />
+              <motion.span whileHover={{ rotate: 20, scale: 1.1 }} className="inline-block">
+                <f.icon className="h-7 w-7 text-primary" />
+              </motion.span>
               <h3 className="mt-5 font-display text-2xl">{f.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground">{f.body}</p>
             </motion.div>
