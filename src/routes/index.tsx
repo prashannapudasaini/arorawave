@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { useState } from "react";
 import { ArrowRight, Mountain, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import { ShaderBackground } from "@/components/ui/hero-shader";
 import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
@@ -13,21 +14,23 @@ import { Testimonials } from "@/components/Testimonials";
 import { Process } from "@/components/Process";
 import { Newsletter } from "@/components/Newsletter";
 import { ScrollOrbs } from "@/components/ScrollOrbs";
-import tshirtMaroon from "@/assets/tshirt-maroon.png";
-import tshirtBlack from "@/assets/tshirt-black.png";
-import tshirtCream from "@/assets/tshirt-cream.png";
-import tshirtGreen from "@/assets/tshirt-green.png";
+import teeMaroonMask from "@/assets/tee-maroon-mask.png";
+import teeGreenLeaf from "@/assets/tee-green-leaf.png";
+import teeOrangeGraffiti from "@/assets/tee-orange-graffiti.png";
+import teeBrownSplit from "@/assets/tee-brown-split.png";
+import teeNavyGeo from "@/assets/tee-navy-geo.png";
+import teeCreamTribal from "@/assets/tee-cream-tribal.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Raktim — Premium Maroon Tees Crafted in Nepal" },
+      { title: "Raktim — Premium Tees Crafted in Nepal" },
       {
         name: "description",
         content:
-          "Raktim is a Kathmandu atelier crafting premium maroon t-shirts. Hand-finished, limited drops, free shipping across Nepal. Prices in NRs.",
+          "Raktim is a Kathmandu atelier crafting premium oversized t-shirts. Hand-finished, limited drops, free shipping across Nepal. Prices in NRs.",
       },
-      { property: "og:title", content: "Raktim — Premium Maroon Tees" },
+      { property: "og:title", content: "Raktim — Premium Tees" },
       {
         property: "og:description",
         content: "Hand-finished t-shirts from the heart of Nepal.",
@@ -37,27 +40,54 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const products = [
-  { name: "Rakta Classic", price: 2490, tag: "Bestseller", image: tshirtMaroon },
-  { name: "Kalo Heritage", price: 2790, tag: "New", image: tshirtBlack },
-  { name: "Himal Cream", price: 2390, tag: "Soft Pima", image: tshirtCream },
-  { name: "Devi Forest", price: 2890, tag: "Limited", image: tshirtGreen },
+type Tee = {
+  name: string;
+  price: number;
+  tag: string;
+  image: string;
+  bg: string; // bg tint colour (hex) for hero
+  accent: string; // accent text colour
+};
+
+const tees: Tee[] = [
+  { name: "Rakta Mask",     price: 2890, tag: "Bestseller", image: teeMaroonMask,    bg: "#5c1216", accent: "#f3d6a8" },
+  { name: "Patan Orange",   price: 2490, tag: "New",        image: teeOrangeGraffiti, bg: "#8a3d12", accent: "#fce8c8" },
+  { name: "Himal Forest",   price: 2790, tag: "Limited",    image: teeGreenLeaf,      bg: "#2f4d2a", accent: "#e6f3c4" },
+  { name: "Kaski Cocoa",    price: 2690, tag: "Soft Pima",  image: teeBrownSplit,     bg: "#4b2a1d", accent: "#f0e2cf" },
+  { name: "Nilgiri Night",  price: 2990, tag: "New",        image: teeNavyGeo,        bg: "#0f1d3a", accent: "#e8c46a" },
+  { name: "Annapurna Sand", price: 2390, tag: "Drop 02",    image: teeCreamTribal,    bg: "#7a6645", accent: "#1a1410" },
 ];
 
 function Index() {
+  const [active, setActive] = useState(0);
+  const tee = tees[active];
+  const next = () => setActive((i) => (i + 1) % tees.length);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <CursorGlow />
 
       <ShaderBackground className="relative min-h-screen">
+        {/* Tee-color tint overlay — fades whenever active tee changes */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tee.name}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.7 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="pointer-events-none absolute inset-0 z-[1] mix-blend-multiply"
+            style={{ backgroundColor: tee.bg }}
+          />
+        </AnimatePresence>
         <ParticleField density={120} repelRadius={180} repelStrength={1.6} />
         <Nav />
         <FloatingShirts />
-        <Hero />
+        <Hero tee={tee} onSwap={next} />
       </ShaderBackground>
 
       <Marquee />
-      <Collection />
+      <Collection tees={tees} setActive={setActive} />
       <SvgFollowScroll />
       <Testimonials />
       <Process />
@@ -97,7 +127,7 @@ function Nav() {
   );
 }
 
-function Hero() {
+function Hero({ tee, onSwap }: { tee: Tee; onSwap: () => void }) {
   return (
     <section className="relative z-10 mx-auto grid min-h-[calc(100vh-100px)] max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-24 pt-8 md:grid-cols-2">
       <div className="text-cream">
@@ -124,15 +154,18 @@ function Hero() {
           the Himalayas.
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.9, delay: 0.4 }}
-          className="mt-6 max-w-md text-base text-cream/75"
-        >
-          Hand-finished premium t-shirts in deep maroon — woven from Pima cotton, stitched in
-          Kathmandu, made to outlast trends.
-        </motion.p>
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={tee.name}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4 }}
+            className="mt-6 max-w-md text-base text-cream/85"
+          >
+            Now showing — <span className="font-display italic text-accent">{tee.name}</span> · NRs {tee.price.toLocaleString("en-IN")}. Tap the tee to feel the next shade.
+          </motion.p>
+        </AnimatePresence>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -172,9 +205,9 @@ function Hero() {
       </div>
 
       <div className="relative">
-        <Tshirt3D />
-        <p className="mt-4 text-center text-[10px] uppercase tracking-[0.3em] text-cream/50">
-          ↳ move your cursor — it dodges
+        <Tshirt3D image={tee.image} keyId={tee.name} onClick={onSwap} />
+        <p className="mt-4 text-center text-[10px] uppercase tracking-[0.3em] text-cream/60">
+          ↳ click the tee — colour shifts the world
         </p>
       </div>
     </section>
@@ -182,7 +215,7 @@ function Hero() {
 }
 
 function Marquee() {
-  const words = ["Hand stitched", "Pima cotton", "Made in Nepal", "Deep maroon", "Free shipping", "Limited drops"];
+  const words = ["Hand stitched", "Pima cotton", "Made in Nepal", "Six shades", "Free shipping", "Limited drops"];
   return (
     <div className="overflow-hidden border-y bg-cream py-5">
       <motion.div
@@ -200,7 +233,7 @@ function Marquee() {
   );
 }
 
-function Collection() {
+function Collection({ tees, setActive }: { tees: Tee[]; setActive: (i: number) => void }) {
   return (
     <section id="shop" className="relative mx-auto max-w-7xl px-6 py-28">
       <ScrollOrbs />
@@ -214,16 +247,20 @@ function Collection() {
         </a>
       </div>
 
-      <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {products.map((p, i) => (
+      <div className="relative grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {tees.map((p, i) => (
           <motion.div
             key={p.name}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, delay: i * 0.08 }}
+            onClick={() => {
+              setActive(i);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           >
-            <ProductCard {...p} />
+            <ProductCard name={p.name} price={p.price} tag={p.tag} image={p.image} />
           </motion.div>
         ))}
       </div>
@@ -275,7 +312,7 @@ function Footer() {
             <span className="font-display text-3xl">Raktim</span>
           </div>
           <p className="mt-4 max-w-sm text-sm text-primary-foreground/70">
-            Premium maroon tees, hand-finished in Kathmandu. Built for the long walk.
+            Premium oversized tees, hand-finished in Kathmandu. Built for the long walk.
           </p>
         </div>
         <div>
