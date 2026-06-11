@@ -1,15 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
-import { ArrowRight, Mountain, ShieldCheck, Sparkles, Truck } from "lucide-react";
-import { ShaderBackground } from "@/components/ui/hero-shader";
+import { Mountain, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import HeroCanvas from "@/components/HeroCanvas";
 import { SvgFollowScroll } from "@/components/ui/svg-follow-scroll";
-import { Tshirt3D } from "@/components/Tshirt3D";
-import { FloatingShirts } from "@/components/FloatingShirts";
 import { ProductCard } from "@/components/ProductCard";
-import { ParticleField } from "@/components/ParticleField";
 import { CursorGlow } from "@/components/CursorGlow";
-import { MagneticButton } from "@/components/MagneticButton";
 import { Testimonials } from "@/components/Testimonials";
 import { Process } from "@/components/Process";
 import { Newsletter } from "@/components/Newsletter";
