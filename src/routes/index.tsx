@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { Mountain, ShieldCheck, Sparkles, Truck } from "lucide-react";
 import HeroCanvas from "@/components/HeroCanvas";
