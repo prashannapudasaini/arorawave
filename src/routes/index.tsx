@@ -63,24 +63,7 @@ function Index() {
     <main className="min-h-screen bg-background text-foreground">
       <CursorGlow />
 
-      <ShaderBackground className="relative min-h-screen">
-        {/* Tee-color tint overlay — fades whenever active tee changes */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tee.name}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.7 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.9, ease: "easeOut" }}
-            className="pointer-events-none absolute inset-0 z-[1] mix-blend-multiply"
-            style={{ backgroundColor: tee.bg }}
-          />
-        </AnimatePresence>
-        <ParticleField density={120} repelRadius={180} repelStrength={1.6} />
-        <Nav />
-        <FloatingShirts />
-        <Hero tee={tee} onSwap={next} />
-      </ShaderBackground>
+      <HeroCanvas />
 
       <Marquee />
       <Collection tees={tees} setActive={setActive} />
@@ -91,122 +74,6 @@ function Index() {
       <Newsletter />
       <Footer />
     </main>
-  );
-}
-
-function Nav() {
-  return (
-    <header className="relative z-20 mx-auto flex max-w-7xl items-center justify-between px-6 py-6 text-cream">
-      <a href="#" className="group flex items-center gap-2">
-        <motion.span whileHover={{ rotate: 20, scale: 1.2 }} className="inline-block">
-          <Mountain className="h-5 w-5 text-accent" />
-        </motion.span>
-        <span className="font-display text-2xl tracking-tight">Raktim</span>
-        <span className="text-[10px] uppercase tracking-[0.3em] text-cream/60">/ रक्तिम</span>
-      </a>
-      <nav className="hidden gap-10 text-xs uppercase tracking-[0.25em] md:flex">
-        {["Shop", "Atelier", "Journal", "Visit"].map((item) => (
-          <motion.a
-            key={item}
-            href="#"
-            whileHover={{ y: -2 }}
-            className="relative transition-colors hover:text-accent after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-accent after:transition-all hover:after:w-full"
-          >
-            {item}
-          </motion.a>
-        ))}
-      </nav>
-      <MagneticButton className="group relative overflow-hidden rounded-full border border-cream/30 px-5 py-2 text-xs uppercase tracking-[0.25em] text-cream backdrop-blur transition-all hover:border-accent hover:text-accent">
-        <span className="relative z-10">Bag · 0</span>
-      </MagneticButton>
-    </header>
-  );
-}
-
-function Hero({ tee, onSwap }: { tee: Tee; onSwap: () => void }) {
-  return (
-    <section className="relative z-10 mx-auto grid min-h-[calc(100vh-100px)] max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-24 pt-8 md:grid-cols-2">
-      <div className="text-cream">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-4 py-1.5 text-[10px] uppercase tracking-[0.3em] backdrop-blur"
-        >
-          <Sparkles className="h-3 w-3 text-accent" />
-          New drop · Maagh 2082
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.1 }}
-          className="mt-8 font-display text-6xl leading-[0.95] md:text-8xl"
-        >
-          Wear the
-          <br />
-          <span className="italic text-accent">colour of</span>
-          <br />
-          the Himalayas.
-        </motion.h1>
-
-        <AnimatePresence mode="wait">
-          <motion.p
-            key={tee.name}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4 }}
-            className="mt-6 max-w-md text-base text-cream/85"
-          >
-            Now showing — <span className="font-display italic text-accent">{tee.name}</span> · NRs {tee.price.toLocaleString("en-IN")}. Tap the tee to feel the next shade.
-          </motion.p>
-        </AnimatePresence>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.6 }}
-          className="mt-10 flex flex-wrap items-center gap-4"
-        >
-          <MagneticButton
-            href="#shop"
-            strength={0.5}
-            className="group inline-flex items-center gap-3 rounded-full bg-accent px-7 py-3.5 text-sm font-medium uppercase tracking-[0.2em] text-primary-deep shadow-luxe"
-          >
-            Shop the drop
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </MagneticButton>
-          <motion.a
-            whileHover={{ scale: 1.04, x: 4 }}
-            href="#story"
-            className="text-sm uppercase tracking-[0.25em] text-cream/80 underline-offset-4 hover:text-accent hover:underline"
-          >
-            Our craft →
-          </motion.a>
-        </motion.div>
-
-        <div className="mt-14 flex gap-8 text-[11px] uppercase tracking-[0.25em] text-cream/60">
-          {[
-            ["12k+", "Stitched in NP"],
-            ["4.9★", "2,300 reviews"],
-            ["NRs 0", "Shipping NP"],
-          ].map(([n, l]) => (
-            <motion.div key={l} whileHover={{ y: -4 }}>
-              <p className="font-display text-2xl normal-case tracking-normal text-accent">{n}</p>
-              <p>{l}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <div className="relative">
-        <Tshirt3D image={tee.image} keyId={tee.name} onClick={onSwap} />
-        <p className="mt-4 text-center text-[10px] uppercase tracking-[0.3em] text-cream/60">
-          ↳ click the tee — colour shifts the world
-        </p>
-      </div>
-    </section>
   );
 }
 
