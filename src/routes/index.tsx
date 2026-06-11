@@ -55,9 +55,8 @@ const tees: Tee[] = [
 ];
 
 function Index() {
-  const [active, setActive] = useState(0);
-  const tee = tees[active];
-  const next = () => setActive((i) => (i + 1) % tees.length);
+  const [, setActive] = useState(0);
+
 
   return (
     <main className="min-h-screen bg-background text-foreground">
